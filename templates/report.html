@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="report">
+    <h2>Food Consumption Report</h2>
+    
+    <div class="stats">
+        <div class="stat-card">
+            <h3>Consumed</h3>
+            <p>{{ consumed }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Wasted</h3>
+            <p>{{ wasted }}</p>
+        </div>
+        
+        <div class="stat-card">
+            <h3>Active</h3>
+            <p>{{ active }}</p>
+        </div>
+    </div>
+    
+    <div class="categories">
+        <h3>Items by Category</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Category</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for category in categories %}
+                <tr>
+                    <td>{{ category['category'] }}</td>
+                    <td>{{ category['count'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <a href="{{ url_for('index') }}" class="btn back">Back to Inventory</a>
+</section>
+{% endblock %}

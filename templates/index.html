@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="alerts">
+    <div class="alert expired">
+        <strong>Expired Items:</strong> {{ expired_count }}
+    </div>
+    <div class="alert expiring">
+        <strong>Expiring Soon:</strong> {{ expiring_soon_count }}
+    </div>
+</section>
+
+<section class="add-form">
+    <h2>Add New Item</h2>
+    <form method="POST" action="{{ url_for('add_item') }}">
+        <div class="form-group">
+            <label for="name">Food Name:</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="expiry_date">Expiry Date:</label>
+            <input type="date" id="expiry_date" name="expiry_date" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" value="1" min="1">
+        </div>
+        
+        <div class="form-group">
+            <label for="category">Category:</label>
+            <select id="category" name="category">
+                <option value="Other">Other</option>
+                <option value="Dairy">Dairy</option>
+                <option value="Meat">Meat</option>
+                <option value="Vegetables">Vegetables</option>
+                <option value="Fruits">Fruits</option>
+                <option value="Grains">Grains</option>
+            </select>
+        </div>
+        
+        <button type="submit">Add Item</button>
+    </form>
+</section>
+
+<section class="inventory">
+    <h2>Current Inventory</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Expiry Date</th>
+                <th>Days Left</th>
+                <th>Quantity</th>
+                <th>Category</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr class="{% if item['days_left'] < 0 %}expired{% elif item['days_left'] <= 3 %}expiring{% endif %}">
+                <td>{{ item['name'] }}</td>
+                <td>{{ item['expiry_date'] }}</td>
+                <td>
+                    {% if item['days_left'] < 0 %}
+                        Expired
+                    {% else %}
+                        {{ item['days_left']|round|int }}
+                    {% endif %}
+                </td>
+                <td>{{ item['quantity'] }}</td>
+                <td>{{ item['category'] }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('mark_consumed', item_id=item['id']) }}" class="btn consumed">Consumed</a>
+                    <a href="{{ url_for('delete_item', item_id=item['id']) }}" class="btn delete">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
